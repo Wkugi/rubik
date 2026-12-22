@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zauberwürfel</title>
+<meta name="description" content="Zauberwürfel zum Drehen mit Finger, Stift oder Maus, mit Lösungsanleitung, auch offline">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zauberwürfel">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header>
+  <button id="menueknopf" class="kopf symbol" aria-label="Menü" aria-haspopup="true" aria-expanded="false">
+    <svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+  <button id="pauseknopf" class="kopf" aria-label="Pause">
+    <span id="uhr">00:00</span>
+    <svg viewBox="0 0 24 24" id="pausesymbol"><path/></svg></button>
+  <span id="zuege"></span>
+  <nav>
+    <button class="kopf breit" data-aktion="info">Info</button>
+    <button class="kopf" data-aktion="hilfe">Hilfe</button>
+    <button class="kopf" id="loesenknopf" data-aktion="loesen">Lösen</button>
+    <button class="kopf breit" data-aktion="einstellungen">Einstellungen</button>
+  </nav>
+  <div id="menue" hidden>
+    <button data-aktion="neu">Neues Spiel</button>
+    <button data-aktion="reset">Von vorne beginnen</button>
+    <button data-aktion="ueben">Üben mit gelöstem Würfel</button>
+    <button data-aktion="ansicht">Ansicht zurücksetzen</button>
+    <button data-aktion="hilfe">Lösungsanleitung</button>
+    <button data-aktion="bestwerte">Bestwerte</button>
+    <button data-aktion="einstellungen">Einstellungen</button>
+    <button data-aktion="info">Info</button>
+  </div>
+</header>
+
+<main>
+  <div id="flaeche"><canvas id="wuerfel" role="img" aria-label="Zauberwürfel"></canvas></div>
+  <section id="fuss">
+    <div id="knoepfe">
+      <button data-aktion="neu"><i><svg viewBox="0 0 24 24"><path d="M2 6h5l8 12h6M2 18h5l8-12h6M18 3l3 3-3 3M18 15l3 3-3 3"/></svg></i>Mischen</button>
+      <button data-aktion="reset" id="resetknopf"><i><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 8-8M15 0.8 11.5 4 15 7.2"/></svg></i>Zurücksetzen</button>
+      <button data-aktion="undo" id="undoknopf"><i><svg viewBox="0 0 24 24"><path d="M9 4 4 9l5 5M4 9h11a5 5 0 0 1 0 10H9"/></svg></i>Rückgängig</button>
+      <button data-aktion="tipp" id="tippknopf"><i><svg viewBox="0 0 24 24"><path class="birne" d="M9 17c0-3-3.5-4-3.5-8.5a6.5 6.5 0 0 1 13 0C18.5 13 15 14 15 17z"/><path d="M9 20h6M10.5 23h3"/></svg></i>Tipp</button>
+      <button data-aktion="umdrehen"><i><svg viewBox="0 0 24 24"><path d="M7 21V3M3 7l4-4 4 4M17 3v18M13 17l4 4 4-4"/></svg></i>Umdrehen</button>
+    </div>
+    <button id="neuknopf" data-aktion="neu" hidden>Neues Spiel</button>
+    <p id="status" aria-live="polite"></p>
+  </section>
+</main>
+
+<dialog id="d-info">
+  <h2>Zauberwürfel</h2>
+  <p>Ziel: Jede der sechs Seiten soll einfarbig werden.</p>
+  <p><strong>Schicht drehen:</strong> Ziehe ein Farbfeld in die gewünschte Richtung. Auch die mittleren Schichten lassen sich drehen.</p>
+  <p><strong>Würfel ansehen:</strong> Ziehe neben dem Würfel. „Umdrehen“ stellt ihn auf den Kopf.</p>
+  <p><strong>Tipp:</strong> Einmal antippen deutet die nächste Drehung an, nochmals antippen führt sie aus. „Lösen“ spielt eine kurze Lösung vor. Partien mit Tipp oder Lösen zählen nicht für die Bestwerte.</p>
+  <p>Wie du den Würfel selbst löst, steht unter „Hilfe“. Die Uhr startet mit der ersten Drehung.</p>
+  <p class="tasten"><strong>Tasten am PC:</strong> U D R L F B und M E S drehen die Schichten, mit Umschalt gegen den Uhrzeigersinn; sie gelten so, wie der Würfel gerade gehalten wird. Pfeile drehen die Ansicht, W umdrehen, Pos1 Ansicht zurücksetzen, Strg+Z rückgängig, T Tipp, N neues Spiel, P Pause, Esc hält das Vorspielen an.</p>
+  <form method="dialog"><button class="haupt">Schließen</button></form>
+</dialog>
+
+<dialog id="d-bestwerte">
+  <h2>Bestwerte</h2>
+  <p id="besttext"></p>
+  <p>Kürzeste Zeit und wenigste Drehungen zählen getrennt.</p>
+  <form method="dialog"><button class="haupt">Schließen</button></form>
+</dialog>
+
+<dialog id="d-einstellungen">
+  <h2>Einstellungen</h2>
+  <fieldset id="farben"><legend>Hintergrund</legend></fieldset>
+  <label class="zeile"><input type="checkbox" id="o-buchstaben"> Buchstaben der Seiten zeigen (U R F D L B)</label>
+  <label class="zeile"><input type="checkbox" id="o-animation"> Drehungen sichtbar ausführen</label>
+  <label class="zeile spalte"><span>Tempo beim Lösen: <output id="tempowert"></output> Drehungen/s</span>
+    <input type="range" id="o-tempo" min="1" max="10"></label>
+  <button id="bestloeschen">Bestwerte löschen</button>
+  <form method="dialog"><button class="haupt">Schließen</button></form>
+</dialog>
+
+<dialog id="d-hilfe">
+  <div class="hilfekopf">
+    <select id="kapitel" aria-label="Kapitel"></select>
+    <form method="dialog"><button class="haupt">Schließen</button></form>
+  </div>
+  <div class="hilfeinhalt">
+    <article id="hilfetext"></article>
+    <div id="hilfebild">
+      <div id="faelle" role="group" aria-label="Fall"></div>
+      <canvas id="hilfewuerfel" role="img" aria-label="Beispiel"></canvas>
+      <div id="hilfeknoepfe">
+        <button id="h-anfang">Anfang</button><button id="h-zurueck">Zurück</button><button id="h-spielen">Abspielen</button><button id="h-weiter">Weiter</button>
+      </div>
+      <p id="h-folge"></p>
+      <p id="h-text"></p>
+    </div>
+    <div id="hilfefuss">
+      <button id="kapitelweiter"></button>
+      <a href="Loesungsanleitung.pdf" target="_blank" rel="noopener">Alles als PDF</a>
+    </div>
+  </div>
+</dialog>
+
+<script src="wuerfel.js"></script>
+<script src="loeser.js"></script>
+<script src="ansicht.js"></script>
+<script src="strategien.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
